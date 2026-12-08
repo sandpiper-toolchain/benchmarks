@@ -75,7 +75,31 @@ def make_env() -> Environment:
 
 def config_to_dict(cfg: BenchmarkConfig) -> dict:
     """Convert a BenchmarkConfig to a plain dict safe for json.dumps."""
-    return {
+    
+    # Convert references to datasets format for value benchmarks
+    datasets = None
+    if cfg.data_type == "value" and cfg.references:
+        datasets = {}
+        for key, ref_entry in cfg.references.items():
+            dataset = {
+                "label": ref_entry.label,
+            }
+            if ref_entry.data_file:
+                dataset["data_file"] = ref_entry.data_file
+            
+            # For validation benchmarks, fields is a dict of field_name: reference_value
+            # For intercomparison benchmarks, fields is a list of field names
+            if isinstance(ref_entry.fields, dict):
+                # Validation: convert to reference_values and scored_fields
+                dataset["reference_values"] = ref_entry.fields
+                dataset["scored_fields"] = list(ref_entry.fields.keys())
+            elif isinstance(ref_entry.fields, list):
+                # Intercomparison: convert to reported_fields
+                dataset["reported_fields"] = ref_entry.fields
+            
+            datasets[key] = dataset
+    
+    result = {
         "name": cfg.name,
         "slug": cfg.slug,
         "tagline": cfg.tagline,
@@ -85,9 +109,13 @@ def config_to_dict(cfg: BenchmarkConfig) -> dict:
         "data_type": cfg.data_type,
         "submission_file_pattern": cfg.submission_file_pattern,
         "scoring": cfg.scoring,
-        # references and benchmark_dir are Path objects / ReferenceEntry objects — omit them
         "website": cfg.website,
     }
+    
+    if datasets:
+        result["datasets"] = datasets
+    
+    return result
 
 
 # ---------------------------------------------------------------------------
