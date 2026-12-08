@@ -120,8 +120,12 @@ def _make_extract_fn(config) -> Callable[[dict, Path], dict]:
     expected by :func:`compile_results_table`.
 
     For validation and reference benchmarks the extract function pulls
-    ``vs_references`` and ``vs_references_summary`` from the scored output.
-    For intercomparison benchmarks it pulls ``reported``.
+    ``vs_references`` and ``vs_references_summary`` from the scored output,
+    and also flattens dataset-level results onto the top level for the
+    website chart renderers.
+
+    For intercomparison benchmarks it pulls ``reported`` and flattens
+    dataset-level results onto the top level.
 
     Parameters
     ----------
@@ -135,13 +139,27 @@ def _make_extract_fn(config) -> Callable[[dict, Path], dict]:
     """
     if config.reference_type in {"validation", "reference"}:
         def extract(score_data: dict, _path: Path) -> dict:
-            return {
+            result = {
                 "vs_references":         score_data.get("vs_references", {}),
                 "vs_references_summary": score_data.get("vs_references_summary", {}),
             }
+            # Flatten dataset keys from vs_references onto the top level
+            # so the chart renderer can access them as r[datasetKey]
+            vs_refs = score_data.get("vs_references", {})
+            for dataset_key, dataset_scores in vs_refs.items():
+                if isinstance(dataset_scores, dict):
+                    result[dataset_key] = dataset_scores
+            return result
     else:  # intercomparison
         def extract(score_data: dict, _path: Path) -> dict:  # type: ignore[misc]
-            return {"reported": score_data.get("reported", {})}
+            result = {"reported": score_data.get("reported", {})}
+            # Flatten dataset keys from reported onto the top level
+            # so the chart renderer can access them as r[datasetKey]
+            reported = score_data.get("reported", {})
+            for dataset_key, dataset_values in reported.items():
+                if isinstance(dataset_values, dict):
+                    result[dataset_key] = dataset_values
+            return result
     return extract
 
 
