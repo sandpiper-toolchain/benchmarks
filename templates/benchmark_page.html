@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f5f4ee">
+  <meta name="theme-color" content="#122124">
   <meta name="description" content="{{ config.tagline }}">
   <title>{{ config.name }} — Sandpiper Benchmarks</title>
   <link rel="icon" type="image/png" href="{{ root_path }}assets/favicon.png">
@@ -15,25 +15,39 @@
 <body>
   {% include "partials/header.html" %}
 
-  <section class="page-hero">
-    <div class="wrap">
-      <nav class="breadcrumb" aria-label="Breadcrumb">
-        <a href="{{ root_path }}">sandpiper benchmarks</a>
-        <span aria-hidden="true">/</span>
-        <span>{{ config.name }}</span>
-      </nav>
-      <p class="eyebrow"><span class="domain-pill domain--{{ config.domain }}">{{ config.domain }}</span> · {{ config.reference_type }}</p>
-      <h1 class="page-title">{{ config.name }}</h1>
-      <p class="page-tagline">{{ config.tagline }}</p>
-      <div class="meta-tags">
-        <span class="meta-tag">{{ config.reference_type }}</span>
-        <span class="meta-tag">{{ config.data_type }}</span>
-        <span class="meta-tag">{{ submission_count }} submission{{ 's' if submission_count != 1 else '' }}</span>
+  <section class="page-hero domain--{{ config.domain }}">
+    <div class="wrap page-hero-toolbar">
+      <div class="page-hero-main">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="{{ root_path }}">benchmarks</a>
+          <span aria-hidden="true">/</span>
+          <span>{{ config.slug }}</span>
+        </nav>
+        <h1 class="page-title">{{ config.name }}</h1>
+        <p class="page-tagline">{{ config.tagline }}</p>
       </div>
+      <dl class="spec-grid" aria-label="Benchmark specification">
+        <div class="spec-row">
+          <dt>domain / ref</dt>
+          <dd><span class="domain-pill domain--{{ config.domain }}">{{ config.domain }}</span> · {{ config.reference_type }}</dd>
+        </div>
+        <div class="spec-row">
+          <dt>data_type</dt>
+          <dd>{{ config.data_type }}</dd>
+        </div>
+        <div class="spec-row">
+          <dt>file_pattern</dt>
+          <dd>{{ config.submission_file_pattern }}{% if config.website and config.website.map_panel and config.website.map_panel.crs %} · {{ config.website.map_panel.crs }}{% endif %}</dd>
+        </div>
+        <div class="spec-row">
+          <dt>submissions</dt>
+          <dd>{{ submission_count }} submission{{ 's' if submission_count != 1 else '' }}</dd>
+        </div>
+      </dl>
     </div>
   </section>
 
-  <main class="wrap" style="padding: 44px 0 76px">
+  <main class="wrap">
     {% if has_display_image %}
     <figure class="benchmark-display">
       <img src="{{ display_image_path }}" alt="Visual preview for {{ config.name }}" loading="lazy">
