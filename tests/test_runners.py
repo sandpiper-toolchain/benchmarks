@@ -604,6 +604,71 @@ class TestCompileAll:
             assert "vs_references" in rec
             assert "vs_references_summary" in rec
             assert rec["vs_references"]["ds_a"]["abs_error"] == pytest.approx(0.05)
+            # Verify dataset keys are flattened onto the top level for chart renderers
+            assert "ds_a" in rec
+            assert rec["ds_a"]["abs_error"] == pytest.approx(0.05)
+
+    def test_intercomparison_value_compile(self, tmp_path):
+        """compile_all produces correct results_table.json for intercomparison value benchmarks."""
+        from scoring.benchmark import load_config
+
+        bdir = tmp_path / "intercomp_bench"
+        bdir.mkdir()
+        _write_benchmark_yaml(
+            bdir,
+            {
+                "name": "Intercomparison Value Test",
+                "slug": "intercomp_value_test",
+                "tagline": "Intercomparison test",
+                "domain": "stratigraphy",
+                "status": "active",
+                "reference_type": "intercomparison",
+                "data_type": "value",
+                "submission": {"file_pattern": "results.yaml"},
+                "datasets": {
+                    "ds_x": {
+                        "label": "Dataset X",
+                        "data_file": "data/x.csv",
+                        "reported_fields": ["kappa", "Tc"],
+                    },
+                    "ds_y": {
+                        "label": "Dataset Y",
+                        "data_file": "data/y.csv",
+                        "reported_fields": ["kappa", "Tc"],
+                    },
+                },
+            },
+        )
+
+        sub_dir = bdir / "submissions" / "method_one"
+        sub_dir.mkdir(parents=True)
+        _write_yaml(
+            sub_dir / "results.yaml",
+            {"ds_x": {"kappa": 0.75, "Tc": 100}, "ds_y": {"kappa": 0.6, "Tc": 150}},
+        )
+        _write_yaml(
+            sub_dir / "metadata.yaml",
+            {"method_name": "method_one", "author_name": "Tester"},
+        )
+
+        config = load_config(bdir)
+        dest = compile_all(bdir, config, score_one_value)
+
+        assert dest.exists()
+        records = json.loads(dest.read_text())
+        assert len(records) == 1
+
+        rec = records[0]
+        assert rec["method_name"] == "method_one"
+        # Check nested structure still exists
+        assert "reported" in rec
+        assert rec["reported"]["ds_x"]["kappa"] == pytest.approx(0.75)
+        assert rec["reported"]["ds_y"]["Tc"] == pytest.approx(150)
+        # Verify dataset keys are flattened onto the top level for chart renderers
+        assert "ds_x" in rec
+        assert rec["ds_x"]["kappa"] == pytest.approx(0.75)
+        assert "ds_y" in rec
+        assert rec["ds_y"]["Tc"] == pytest.approx(150)
 
     def test_identification_compile(self, tmp_path):
         """compile_all works for identification benchmarks."""

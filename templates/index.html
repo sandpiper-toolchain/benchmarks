@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f5f4ee">
+  <meta name="theme-color" content="#122124">
   <meta name="description" content="An open, community-facing collection of geomorphology benchmarks and method intercomparisons.">
   <title>sandpiper benchmarks — open benchmarks for geomorphology</title>
   <link rel="icon" type="image/png" href="{{ root_path }}assets/favicon.png">
@@ -13,53 +13,54 @@
   {% include "partials/header.html" %}
 
   <section class="hero">
-    <div class="wrap hero-inner">
-      <p class="eyebrow">Open benchmarks for geomorphology</p>
-      <h1>How does your<br>method <em>compare?</em></h1>
-      <p class="hero-copy">A shared collection of geomorphology problems with open data. Run your tools and submit your results.</p>
-      <div class="hero-links">
-        <a class="button" href="#benchmarks">Explore the benchmarks <span aria-hidden="true">&nbsp;↓</span></a>
-        <a class="button secondary" href="CONTRIBUTING.html">Add a method</a>
+    <div class="wrap hero-grid">
+      <div class="hero-main">
+        <p class="eyebrow">sandpiper-toolchain // open evaluation suite</p>
+        <h1>Geomorphology Benchmark Registry</h1>
+        <p class="hero-copy">Standardized field, laboratory, and synthetic datasets with automated evaluation runners. Run your own tools locally and submit output files to compare methods side by side.</p>
+      </div>
+      <div class="hero-summary" aria-label="Project overview">
+        <div class="summary-counters">
+          <div class="summary-stat">
+            <span class="stat-label">Active benchmarks</span>
+            <strong class="stat-value">{{ benchmark_count }}</strong>
+          </div>
+          <div class="summary-stat">
+            <span class="stat-label">Logged methods</span>
+            <strong class="stat-value">{{ method_count }}</strong>
+          </div>
+          <div class="summary-stat">
+            <span class="stat-label">Evaluation mode</span>
+            <strong class="stat-value stat-value--text">Output-only CI</strong>
+          </div>
+        </div>
+        <div class="hero-links">
+          <a class="button" href="#benchmarks">Explore benchmarks <span aria-hidden="true">&nbsp;↓</span></a>
+          <a class="button secondary" href="CONTRIBUTING.html">Add a method</a>
+        </div>
       </div>
     </div>
   </section>
 
   <main class="wrap">
-    <section class="overview" aria-label="Project overview">
-      <div class="stat-card">
-        <span class="stat-label">Open benchmarks</span>
-        <strong class="stat-value">{{ benchmark_count }}</strong>
-        <span class="stat-note">Benchmark geomorphology problems</span>
-      </div>
-      <div class="stat-card">
-        <span class="stat-label">Methods in view</span>
-        <strong class="stat-value">{{ method_count }}</strong>
-        <span class="stat-note">Across current benchmark results</span>
-      </div>
-      <div class="stat-card">
-        <span class="stat-label">A shared resource</span>
-        <strong class="stat-value">Not a competition</strong>
-        <span class="stat-note">Compare and validate approaches</span>
-      </div>
-    </section>
-
     <section class="benchmark-section" id="benchmarks">
-      <div class="section-heading">
-        <div>
-          <p class="section-kicker">The collection</p>
-          <h2>View the benchmarks</h2>
-        </div>
-        <p>Each benchmark pairs a common geomorphic problem with openly described data and a place for methods to be understood side by side.</p>
+      <div class="registry-toolbar">
+        <h2>Registered Benchmarks ({{ benchmark_count }})</h2>
+        <span class="toolbar-meta">status == active · shared test suite</span>
       </div>
       <div class="benchmark-cards">
         {% for b in benchmarks %}
-        <a class="benchmark-card" href="benchmarks/{{ b.config.slug }}/">
-          <p class="card-kicker"><span class="domain-pill domain--{{ b.config.domain }}">{{ b.config.domain }}</span> · {{ b.config.reference_type }}</p>
-          <strong class="card-name">{{ b.config.name }}</strong>
+        <a class="benchmark-card domain--{{ b.config.domain }}" href="benchmarks/{{ b.config.slug }}/">
+          <div class="card-head">
+            <strong class="card-name">{{ b.config.name }}</strong>
+            <span class="card-slug">{{ b.config.slug }}</span>
+          </div>
           <p class="card-tagline">{{ b.config.tagline }}</p>
-          <div class="card-footer-row">
-            <span class="tag tag--{{ b.config.data_type }}">{{ b.config.data_type }}</span>
-            <span class="card-count">{{ b.submission_count }} submission{{ 's' if b.submission_count != 1 else '' }}</span>
+          <div class="card-schema">
+            <span class="schema-chip"><b>domain:</b> <span class="domain-pill domain--{{ b.config.domain }}">{{ b.config.domain }}</span></span>
+            <span class="schema-chip"><b>ref:</b> {{ b.config.reference_type }}</span>
+            <span class="schema-chip"><b>type:</b> {{ b.config.data_type }}</span>
+            <span class="schema-chip"><b>submissions:</b> {{ b.submission_count }}</span>
           </div>
         </a>
         {% endfor %}
@@ -67,20 +68,20 @@
     </section>
 
     <section class="benchmark-section">
-      <div class="section-heading">
-        <div>
-          <p class="section-kicker">How it works</p>
-          <h2>A place to compare, openly</h2>
-        </div>
+      <div class="registry-toolbar">
+        <h2>Architecture &amp; Evaluation Protocol</h2>
+        <span class="toolbar-meta">design principles</span>
       </div>
       <div class="principles">
         <article class="principle">
+          <p class="section-kicker">01 // Submission Format</p>
           <h3>Results-first design</h3>
-          <p>Each benchmark is defined around an output format, not an implementation. Contribute a result file and describe your method; the infrastructure handles the rest.</p>
+          <p>Each benchmark is defined around an output format (GeoJSON, CSV, YAML, or raster), not an implementation. Contribute a result file and describe your method; the scoring runner handles the rest.</p>
         </article>
         <article class="principle">
+          <p class="section-kicker">02 // Taxonomy</p>
           <h3>Three kinds of benchmarks</h3>
-          <p>Validation benchmarks have a known answer and score accuracy. Reference benchmarks compare against expert interpretations. Intercomparisons show methods side by side when no ground truth exists.</p>
+          <p>Validation benchmarks have a known analytical answer and score accuracy. Reference benchmarks compare against expert interpretations. Intercomparisons show methods side by side when no ground truth exists.</p>
         </article>
       </div>
     </section>
