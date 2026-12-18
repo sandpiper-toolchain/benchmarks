@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#122124">
+  <meta name="description" content="An open, community-facing collection of geomorphology benchmarks and method intercomparisons.">
+  <title>sandpiper benchmarks — open benchmarks for geomorphology</title>
+  <link rel="icon" type="image/png" href="./assets/favicon.png">
+  <link rel="stylesheet" href="./assets/benchmark-dashboard.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <div class="brand">
+        <a class="brand-link" href="https://sandpiper-toolchain.org/" aria-label="Sandpiper Toolchain home">
+          <img class="brand-mark" src="./assets/symbol.svg" alt="" aria-hidden="true">
+          <span>sandpiper-toolchain</span>
+        </a>
+        <span class="brand-sep" aria-hidden="true">/</span>
+        <a class="brand-sub" href="./" aria-label="Sandpiper Benchmarks home">benchmarks</a>
+      </div>
+      <nav class="topnav" aria-label="Main navigation">
+        <a class="topnav-link" href="./#benchmarks">Benchmarks</a>
+        <a class="topnav-cta" href="./CONTRIBUTING.html">+ Submit Results</a>
+      </nav>
+    </div>
+  </header>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-main">
+        <p class="eyebrow">sandpiper-toolchain // open evaluation suite</p>
+        <h1>Geomorphology Benchmark Registry</h1>
+        <p class="hero-copy">Standardized field, laboratory, and synthetic datasets with automated evaluation runners. Run your own tools locally and submit output files to compare methods side by side.</p>
+      </div>
+      <div class="hero-summary" aria-label="Project overview">
+        <div class="summary-counters">
+          <div class="summary-stat">
+            <span class="stat-label">Active benchmarks</span>
+            <strong class="stat-value">4</strong>
+          </div>
+          <div class="summary-stat">
+            <span class="stat-label">Logged methods</span>
+            <strong class="stat-value">9</strong>
+          </div>
+          <div class="summary-stat">
+            <span class="stat-label">Evaluation mode</span>
+            <strong class="stat-value stat-value--text">Output-only CI</strong>
+          </div>
+        </div>
+        <div class="hero-links">
+          <a class="button" href="#benchmarks">Explore benchmarks <span aria-hidden="true">&nbsp;↓</span></a>
+          <a class="button secondary" href="CONTRIBUTING.html">Add a method</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="wrap">
+    <section class="benchmark-section" id="benchmarks">
+      <div class="registry-toolbar">
+        <h2>Registered Benchmarks (4)</h2>
+        <span class="toolbar-meta">status == active · shared test suite</span>
+      </div>
+      <div class="benchmark-cards">
+        <a class="benchmark-card domain--stratigraphy" href="benchmarks/compensation/">
+          <div class="card-head">
+            <strong class="card-name">Compensation Index — Validation</strong>
+            <span class="card-slug">compensation</span>
+          </div>
+          <p class="card-tagline">Compute κ for two synthetic sequences with known theoretical values</p>
+          <div class="card-schema">
+            <span class="schema-chip"><b>domain:</b> <span class="domain-pill domain--stratigraphy">stratigraphy</span></span>
+            <span class="schema-chip"><b>ref:</b> validation</span>
+            <span class="schema-chip"><b>type:</b> value</span>
+            <span class="schema-chip"><b>submissions:</b> 1</span>
+          </div>
+        </a>
+        <a class="benchmark-card domain--stratigraphy" href="benchmarks/compensation_sensitivity/">
+          <div class="card-head">
+            <strong class="card-name">Compensation Index — Sensitivity</strong>
+            <span class="card-slug">compensation_sensitivity</span>
+          </div>
+          <p class="card-tagline">Compare κ and T_c across methods for scaled avulsion periods</p>
+          <div class="card-schema">
+            <span class="schema-chip"><b>domain:</b> <span class="domain-pill domain--stratigraphy">stratigraphy</span></span>
+            <span class="schema-chip"><b>ref:</b> intercomparison</span>
+            <span class="schema-chip"><b>type:</b> value</span>
+            <span class="schema-chip"><b>submissions:</b> 1</span>
+          </div>
+        </a>
+        <a class="benchmark-card domain--fluvial" href="benchmarks/river_dunes/">
+          <div class="card-head">
+            <strong class="card-name">Paraná River Bedform Geometry</strong>
+            <span class="card-slug">river_dunes</span>
+          </div>
+          <p class="card-tagline">Identify and measure dunes across 370 bathymetric profiles</p>
+          <div class="card-schema">
+            <span class="schema-chip"><b>domain:</b> <span class="domain-pill domain--fluvial">fluvial</span></span>
+            <span class="schema-chip"><b>ref:</b> intercomparison</span>
+            <span class="schema-chip"><b>type:</b> identification</span>
+            <span class="schema-chip"><b>submissions:</b> 5</span>
+          </div>
+        </a>
+        <a class="benchmark-card domain--delta" href="benchmarks/selenga_shoreline/">
+          <div class="card-head">
+            <strong class="card-name">Selenga Delta Shoreline</strong>
+            <span class="card-slug">selenga_shoreline</span>
+          </div>
+          <p class="card-tagline">Trace the land–water boundary from a binary delta mask</p>
+          <div class="card-schema">
+            <span class="schema-chip"><b>domain:</b> <span class="domain-pill domain--delta">delta</span></span>
+            <span class="schema-chip"><b>ref:</b> reference</span>
+            <span class="schema-chip"><b>type:</b> map</span>
+            <span class="schema-chip"><b>submissions:</b> 2</span>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <section class="benchmark-section">
+      <div class="registry-toolbar">
+        <h2>Architecture &amp; Evaluation Protocol</h2>
+        <span class="toolbar-meta">design principles</span>
+      </div>
+      <div class="principles">
+        <article class="principle">
+          <p class="section-kicker">01 // Submission Format</p>
+          <h3>Results-first design</h3>
+          <p>Each benchmark is defined around an output format (GeoJSON, CSV, YAML, or raster), not an implementation. Contribute a result file and describe your method; the scoring runner handles the rest.</p>
+        </article>
+        <article class="principle">
+          <p class="section-kicker">02 // Taxonomy</p>
+          <h3>Three kinds of benchmarks</h3>
+          <p>Validation benchmarks have a known analytical answer and score accuracy. Reference benchmarks compare against expert interpretations. Intercomparisons show methods side by side when no ground truth exists.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <p><a href="https://sandpiper-toolchain.org/">sandpiper-toolchain</a> <span aria-hidden="true">·</span> acquisition to analysis toolchain for geomorphology</p>
+      <p><a href="./CONTRIBUTING.html">Contribute a method</a></p>
+    </div>
+  </footer></body>
+</html>
